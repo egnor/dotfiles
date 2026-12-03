@@ -28,7 +28,6 @@ if host.get_fact(LinuxName) in ("Ubuntu", "Debian"):
         "/etc/ssh/sshd_config.d/brute-force.conf",
         "/etc/systemd/system/packagekit.service.d/memory-limit.conf",
         "/etc/udev/rules.d/60-serial-rw.rules",
-        "/etc/udev/rules.d/85-brltty.rules",
         "/etc/udev/rules.d/91-odrive.rules",
         "/etc/udev/rules.d/99-platformio-udev.rules",
         "/etc/udev/rules.d/99-totalphase.rules",
