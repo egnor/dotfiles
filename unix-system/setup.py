@@ -34,6 +34,15 @@ if host.get_fact(LinuxName) in ("Ubuntu", "Debian"):
     ]:
         files.file(name=retire, path=retire, present=False, _sudo=True)
 
+    # update the standard egnor-managed marker
+    files.put(
+        name="egnor-managed",
+        src="unix-system/files/egnor-managed",
+        dest="/etc/egnor-managed",
+        mode="644",
+        _sudo=True,
+    )
+
     # sudo policy tweaks.
     if host.get_fact(Directory, path="/etc/sudoers.d"):
         files.sync(

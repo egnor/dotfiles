@@ -1,0 +1,3 @@
+This system is managed by egnor's pyinfra: https://github.com/egnor/dotfiles
+This marker file enables system tweaks, see: dotfiles/deploy.py
+Source: dotfiles/unix-system/files/egnor-managed
