@@ -10,7 +10,6 @@
 # luajit = "latest"
 "pypi:grip" = "4.6.2"
 python = "3.12"
-uv = "0.13"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node", "python"]
