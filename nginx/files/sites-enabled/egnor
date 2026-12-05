@@ -141,8 +141,24 @@ server {
   fastcgi_send_timeout 30s;
   fastcgi_read_timeout 300s;
 
-  # Limit concurrent FastCGI requests (fcgiwrap has 10 workers)
-  limit_conn perserver 8;
+  # fcgiwrap has 10 workers (-c 10 in /etc/default/fcgiwrap), which is what
+  # actually bounds concurrent find-expr processes. Requests beyond that wait
+  # in the fcgiwrap socket's listen backlog, so the server-wide cap here sets
+  # the queue depth (cap minus 10), not the concurrency. It must stay above
+  # 10: at 8 there was no queue at all, and a spreadsheet recalculating a
+  # dozen cells at once got 503s on an otherwise idle server.
+  limit_conn perserver 40;
+
+  # Per-client limits, so one script can't take the whole queue (2026-12-05:
+  # a single python-requests client sent 70 req/s for hours, and 44% of
+  # everyone else's queries got 503). Up to 4 req/s sustained; a burst of 8
+  # more passes at once, the next 32 are delayed to that rate rather than
+  # refused, and only beyond that does the client get a 429. Sized for
+  # Google Apps Script, which sends ~15 at a time from shared Google IPs.
+  limit_req zone=nutrimatic_perip burst=40 delay=8;
+  limit_req_status 429;
+  # ...and at most 6 of the 10 workers on slow queries from one address.
+  limit_conn perip 6;
   limit_conn_status 503;
 
   location / {
