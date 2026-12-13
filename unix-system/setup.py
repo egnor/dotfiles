@@ -92,6 +92,30 @@ if host.get_fact(LinuxName) in ("Ubuntu", "Debian"):
             _if=packagekit_update.did_change,
         )
 
+    # journald: persistent storage (overrides Raspberry Pi OS's volatile).
+    if host.get_fact(Directory, path="/etc/systemd"):
+        journald_update = files.sync(
+            name="systemd/journald.conf.d",
+            src="unix-system/files/journald.conf.d",
+            dest="/etc/systemd/journald.conf.d",
+            mode="644",
+            dir_mode="755",
+            delete=False,
+            _sudo=True,
+        )
+
+        # Restart to re-read config, then flush to move what this boot has
+        # logged so far from /run/log/journal to /var/log/journal.
+        server.shell(
+            name="systemd-journald restart and flush for config change",
+            commands=[
+                "systemctl restart systemd-journald.service",
+                "journalctl --flush",
+            ],
+            _sudo=True,
+            _if=journald_update.did_change,
+        )
+
     # udev rules.
     if host.get_fact(Directory, path="/etc/udev/rules.d"):
         udev_update = files.sync(
