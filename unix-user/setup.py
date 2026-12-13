@@ -70,9 +70,12 @@ if host.get_fact(Os) == "Linux":
     # binaries need a recent glibc — see
     # unix-user/files-linux-modern/.config/mise/conf.d/.
     lsb = host.get_fact(LsbRelease) or {}
-    if lsb.get("id") == "Ubuntu":
-        if int(lsb.get("release", "").split(".")[0]) >= 20:
-            link_tree("files-linux-modern", repo_on_host)
+    lsb_id, lsb_rel = lsb.get("id", ""), lsb.get("release", "")
+    if (
+        (lsb_id == "Ubuntu" and int(lsb_rel.split(".")[0]) >= 20) or
+        (lsb_id == "Debian" and int(lsb_rel) >= 12)
+    ):
+        link_tree("files-linux-modern", repo_on_host)
 
     # Now that the symlinks (incl. .config/mise/*) are in place, reconcile
     # mise-managed CLI tools whenever the repo updated.
